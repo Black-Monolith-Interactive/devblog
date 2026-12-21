@@ -46,7 +46,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 								<div />
 							)}
 							<div>
-								<span class="date"><FormattedDate date={post.data.pubDate} /> · {post.data.project}</span>
+								<span class="date"><FormattedDate date={post.data.pubDate} />{post.data.project && ` · ${post.data.project}`}</span>
 								<h2>{post.data.title}</h2>
 								<p class="desc">{post.data.description}</p>
 							</div>

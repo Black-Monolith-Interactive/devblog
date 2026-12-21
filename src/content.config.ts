@@ -13,7 +13,7 @@ const blog = defineCollection({
 			updatedDate: z.coerce.date().optional(),
 			heroImage: z.optional(image()),
 			heroAlt: z.string().optional(),
-			project: z.string().default('Black Monolith Interactive'),
+			project: z.string().optional(),
 			tags: z.array(z.string()).default([]),
 			draft: z.boolean().default(false),
 		}),
