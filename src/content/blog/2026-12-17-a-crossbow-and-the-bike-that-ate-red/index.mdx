@@ -1,0 +1,93 @@
+---
+title: 'A crossbow, four landmarks, and the bike that ate Red'
+description: 'Day three of MANDY. Zone-Bank landmarks, a piercing crossbow, a 7-pillar QA skill, and eight commits spent teaching one empty motorcycle how to crash.'
+pubDate: '2026-12-17T22:30:00Z'
+heroImage: './hero.png'
+heroAlt: 'Red Miller fighting cultists on Stage 1 beside a broken crate, a Cheddar Goblin bowl and carton, flickering dirt-road puddles, Shadow Lake reflections, and the lowered crescent moon.'
+tags: ['mandy', 'mega drive', 'vram', 'landmarks', 'weapons', 'qa']
+---
+
+import Figure from '../../../components/Figure.astro';
+import Video from '../../../components/Video.astro';
+import crossbow from './crossbow-sheet.png';
+import landmarks from './stage1-landmarks.png';
+import puddles from './road-puddles.png';
+import wreck from './bike-wreck-sheet.png';
+
+Seventy commits on Thursday: 42 in the game, 28 in Mega Drive Studio. Half the day went into things a player might actually enjoy. A piercing crossbow, non-repeating roadside landmarks, flickering puddles, 22 new animation frames. The other half went into negotiating with one empty motorcycle that kept either vanishing or eating Red Miller's face.
+
+We also stole one colour slot for Cheddar Goblin, which briefly turned the entire HUD bright green.
+
+*Gameplay footage is captured from the current build in [ares](https://ares-emu.net/). Stage 1 kept most of Thursday's changes intact.*
+
+## What we built
+
+### The Reaper Crossbow
+
+A belt-scroller gets better the moment you can pin three cultists in a row from across the screen. We added the Reaper Crossbow as a breakable-prop pickup in Stages 1 and 2: four piercing steel bolts per drop (stacking up to six), an `XBOW` readout in the HUD, a carry-walk cycle, and a launch frame synced to the bow recoil.
+
+<Figure src={crossbow} crt={false} alt="Three-part sprite sheet showing Red Miller aiming the Reaper Crossbow, firing a bolt with muzzle flash, and the glinting ground pickup" caption="Aim, recoil, and the 48×24 floor pickup. Four piercing bolts per box, no refunds." />
+
+We also gave Stage 2 a proper mid-boss. **Skinned** went in with a full-screen animated Bull-Charge and a Phase 2 firebomb, swapping roles with Brother Swan so Swan moved to the end of the highway (a promotion that lasted exactly one day before Friday's boss shuffle).
+
+### Landmarks that don't repeat
+
+Belt-scrollers give themselves away when you walk past the same burning cabin four times in a row. We built off-screen VBlank **Zone-Bank Landmarks** through SGDK's `MAP_setDataPatchCallback`: as the camera crosses a zone boundary off-screen, the tile bank swaps cleanly to a new building with zero pop-in.
+
+Stage 1 got four distinct stops (Burning Cabin, Wrecked Pickup, Boathouse with rowboat, and The Chemist's Acid Barn) over a seam-free, Bayer-quilted 160-pixel forest trail with flickering firelight puddles. Stage 2 got five zones (Neon Sign, Gas Station, Logging Truck, Overpass, and Forge) over wet neon asphalt, twinkling `PAL3` stars, and moonlight reflections across Shadow Lake.
+
+<Figure src={landmarks} crt={false} alt="Three Stage 1 landmark buildings: a burning wrecked pickup truck crashed through a barrier, a lakeside boathouse, and The Chemist's acid barn with smokestacks" caption="Stage 1's new neighbours. Each swaps in off-screen during VBlank so the trail stops feeling like a haunted treadmill." />
+
+<Figure src={puddles} crt={false} alt="Tiled 160-pixel dirt road strip with grass fringe and glowing firelight puddles reflecting flames" caption="The 160-pixel Bayer-quilted trail. Trimmed from 192 px purely to claw back VRAM for sprites." />
+
+### Feel and a proper checklist
+
+Rounding out the day: a forward-only camera ratchet so you cannot wander backwards into nowhere, a bespoke 3-frame burning-agony animation when Red eats a Molotov (plus a 4-frame spreading ground flame pool), a 2.7-second slow-motion K.O. death sequence before `CONTINUE?`, and 22 new animation frames across the cast.
+
+We also formalised our testing into a reusable 7-pillar agent skill (`megadrive-qa-pass`), covering 68000 RAM safety, VBlank DMA bandwidth, soft-resets, wave soft-locks, 1CC viability, and PAL 50 Hz sanity. It sounds grander than it is. Mostly it stops our agents forgetting to press Pause during a boss fight.
+
+## What broke
+
+### Eight commits for one crashing motorcycle
+
+When you threw a Black Skull biker off his chopper, the riderless bike was supposed to skid across the gravel and explode. At 18:06 it simply stopped existing the moment he let go. Under heavy wave pressure, there was not enough dynamic sprite VRAM left to spawn a separate wreck sprite.
+
+Over the next three and a half hours we tried every bargain available on a 1988 console:
+
+1. **18:20:** Evict the headlight cone and lens flare tiles during a skid-out so the bike could borrow their room.
+2. **18:49:** Reuse the shared explosion sprite slot (`g_explSpr`) for zero extra VRAM.
+3. **20:36:** Lock `g_explSpr`'s VRAM block (`~SPR_FLAG_AUTO_VRAM_ALLOC`) at full wreck size so nothing could kick it out.
+
+At 20:56, locking that block stopped the bike disappearing and immediately started painting chunks of mangled motorcycle directly across Red Miller's chest.
+
+> **Deep dive:** SGDK's dynamic sprite heap (`SPR_initEx`) only tracks allocations it owns. Locking a sprite's VRAM tiles inside that heap meant the allocator kept handing those addresses to Red during animation streaming. The real fix was allocating `g_explTileBase` in static VRAM *before* `SPR_initEx(sprVramSize)` ever starts, and freeing 40 dynamic tiles by moving the headlight cone and lens flare into a shared static VFX slot.
+
+By 21:47 we had enough headroom to replace the shrunk stand-in with a full-scale `80×64`, three-frame crashing chopper that skids, sparks, and detonates without touching a single pixel of Red.
+
+<Video src="media/2026-12-17/stage1-wreck.mp4" poster="media/2026-12-17/stage1-wreck.jpg" caption="Stage 1 lakeside scroll: lowered moon, twinkling stars, lake reflections, flickering puddles, and a biker very keen to make this our VRAM problem again." />
+
+<Figure src={wreck} crt={false} alt="Three-frame sprite sheet of a riderless Black Skull chopper skidding on its side throwing orange sparks" caption="The three-frame crashing chopper. Eight commits of VRAM diplomacy for two seconds of sparks." />
+
+### The moon behind the HUD, and silent guitars
+
+A small visual bug summed up the week: Stage 1's crescent moon was sitting slightly behind the 24-pixel top Window HUD, looking like a fingernail clipping. Lowering it 12 pixels cleared the bar cleanly.
+
+On the audio side, transitioning out of Stage 1 into Stage 2 sometimes muted the YM2612 guitars entirely. The dynamic tempo driver left FM channels muted across stage changes, so we started explicitly stopping XGM, resetting tempo, and unmuting every channel between stages.
+
+### Overdrive god-mode rollback
+
+At 13:48 we made Enraged Overdrive completely invulnerable to boss specials and damage. By 17:49 we realised we had accidentally built an "I win" button with a chainsaw on it. We split the rule in two: Red still takes normal HP damage and knockback during Overdrive, and stays 100% immune only to boss visual and control status effects (acid trips, column melt, inverted D-pad). Entering Overdrive still purges any active hex immediately.
+
+### Stealing one palette slot for Cheddar Goblin
+
+At 21:57 we repurposed `PAL0[2]` to 9-bit goblin green so the Cheddar Goblin mac-and-cheese box could finally look right on the forest floor. At 22:27 we discovered the empty HUD health segments and brushed-metal banners were also using `PAL0[2]`. Remapping them to `PAL0[3]` dark maroon put the HUD back to normal before midnight.
+
+## Lessons learnt
+
+- **Never pin static sprites inside `SPR_initEx`.** Put permanent VFX (`g_explTileBase`) before the dynamic heap or the allocator will cheerfully overwrite your hero.
+- **Keep key sky art below `y = 26`.** The top Window HUD eats 24 pixels and does not care how nice your moon looked in Photoshop.
+- **Separate damage immunity from status immunity.** A rage mode that ignores screen melt feels heroic; one that ignores HP damage just deletes the boss fight.
+- **Audit every palette index before repurposing it.** Changing `PAL0[2]` for a floor pickup will immediately redecorate your entire UI.
+- **Trim road strips before cutting characters.** Shrinking Stage 1's dirt loop from 192 px to 160 px bought real sprite VRAM without anyone noticing.
+
+Tomorrow: Stage 3, a crystal cavern that tried to crash the 68000, and an encoder bug that ate the top third of our palette.
