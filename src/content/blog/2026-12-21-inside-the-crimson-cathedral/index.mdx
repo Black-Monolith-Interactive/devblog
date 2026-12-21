@@ -14,11 +14,11 @@ import stage4Sheet from './stage4-redesign-sheet.png';
 import stage3Cavern from './stage3-cavern.png';
 import redFlannel from './red-flannel-specials.png';
 
-Thirty-six commits on Monday: 17 in the game ending at `51ef9ee`, 14 in Mega Drive Studio ending at `78c8ca7`, and five in this very dev blog. The cartridge now sits at `1,280 KB` (`1,310,720` bytes, a clean 10 megabits), using `1,250` of `1,310` user VRAM tiles, `11` of `20` sprites per scanline (`304/320 px`), `31` of `80` SAT slots, and `11.9` of `64.0 KB` of 68000 Work RAM (`52.1 KB` of stack headroom).
+Half the afternoon went on teaching a boss arena not to paint itself on top of the player's health bar.
 
-We also spent half the afternoon teaching a boss arena not to paint itself on top of the player's health bar.
+By the end of Monday, Stage 4 had split into three proper areas, Crystal Cavern had its landmarks back, Red had a checked flannel shirt, and the cart had grown to `1,280 KB`.
 
-*Gameplay footage is captured straight from today's `1,280 KB` ROM (`51ef9ee`) in [ares](https://ares-emu.net/) with shaders disabled and nearest-neighbour scaling.*
+*Gameplay footage is captured straight from today's `1,280 KB` ROM in [ares](https://ares-emu.net/) with shaders disabled and nearest-neighbour scaling.*
 
 ## What we built
 
@@ -54,7 +54,7 @@ Red spent five days wearing what looked like a vague red vest. Today he got a pr
 
 ### The invisible Zone 2 Molotov Bomber
 
-Restoring Stage 3's five Plane A landmarks alongside the new pillar sprite nudged the dynamic sprite heap over the edge in Zone 2. `SPR_addSpriteSafe` dutifully returned `NULL`, which gave us a Molotov Bomber who existed solely as an angry invisible hitbox throwing live fire across the cave. We trimmed Stage 3's mid-ground and landmark tile sets to free `+93` VRAM tiles (`b1654d5`) and wired a self-healing sprite retry into the engine (`353d4e0`) so transient heap pressure heals on the next frame instead of hiding enemies.
+Restoring Stage 3's five Plane A landmarks alongside the new pillar sprite nudged the dynamic sprite heap over the edge in Zone 2. `SPR_addSpriteSafe` dutifully returned `NULL`, which gave us a Molotov Bomber who existed solely as an angry invisible hitbox throwing live fire across the cave. We trimmed Stage 3's mid-ground and landmark tile sets to free `+93` VRAM tiles and wired a self-healing sprite retry into the engine so transient heap pressure heals on the next frame instead of hiding enemies.
 
 ### Red Miller evicted by a `WARNING!` banner
 
@@ -64,7 +64,7 @@ Under heavy sprite churn, spawning a `WARNING!` or `PAUSE` banner could collide 
 
 When Phase 3 swapped the cathedral for the Cosmic Void, loading `stage_5_p3_sky` and `stage_5_p3_floor` in place at `TILE_USER_INDEX` marched straight across `g_hudTileBase` and turned the health bars, portrait, and fighter shadows into shredded void tiles.
 
-> **Deep dive:** Static VRAM layout is decided at stage boot (`afterBgVram`), long before Jeremiah hits Phase 3. The void tilesets were simply bigger than the cathedral span they replaced. Four lines in `stage_runner.c` (`0c6def8`) now reserve the maximum of `TILE_USER_INDEX + phase3SkyImg->tileset->numTile + phase3FloorImg->tileset->numTile` before placing `g_hudTileBase`, shadows, or the player slot.
+> **Deep dive:** Static VRAM layout is decided at stage boot (`afterBgVram`), long before Jeremiah hits Phase 3. The void tilesets were simply bigger than the cathedral span they replaced. Four lines in `stage_runner.c` now reserve the maximum of `TILE_USER_INDEX + phase3SkyImg->tileset->numTile + phase3FloorImg->tileset->numTile` before placing `g_hudTileBase`, shadows, or the player slot.
 
 ### A phantom green crossbow, a carpet halo, and a stray forehead pixel
 
@@ -72,11 +72,11 @@ Splitting Stage 4 bumped `stageIndex` to `4`, which overflowed our six-frame `sp
 
 ## Elsewhere in the studio
 
-Over in **Mega Drive Studio** (14 commits), we spent the evening making sure everything we built for MANDY actually works for a second game. The exporter gained parameterised belt FX and weapon drops, a generic 642-line manifest asset compiler (`tools/asset-compiler.mjs`), an 884-line M0 concept deck generator (`tools/build-concept-deck.mjs`), a GitHub Pages playtest publisher (`tools/publish-playtest.mjs`), and a new milestone audit check that inspects 68000 Work RAM and the `$100` `"SEGA MEGA DRIVE"` ROM header. We also synced `templates/agent-pack/` with our new `megadrive-art-pipeline` skill and kept zero game-specific leaks in the studio repo.
+Over in **Mega Drive Studio**, we spent the evening making sure everything we built for MANDY actually works for a second game. The exporter gained parameterised belt FX and weapon drops, a generic 642-line manifest asset compiler (`tools/asset-compiler.mjs`), an 884-line M0 concept deck generator (`tools/build-concept-deck.mjs`), a GitHub Pages playtest publisher (`tools/publish-playtest.mjs`), and a new milestone audit check that inspects 68000 Work RAM and the `$100` `"SEGA MEGA DRIVE"` ROM header. We also synced `templates/agent-pack/` with our new `megadrive-art-pipeline` skill and kept zero game-specific leaks in the studio repo.
 
 And yes, the agents still tried to get clever once or twice, which is why the automated audit sits at zero blockers and zero warnings before anything reaches `main`.
 
-This dev blog itself also happened today (five commits): we stood up the Astro site, backfilled Days 1 through 5 with authentic captures from each day's exact commit, and turned the index into clickable dispatch cards with read times and clip counts.
+This dev blog itself also happened today: we stood up the Astro site, backfilled Days 1 through 5 with authentic captures from each day's exact commit, and turned the index into clickable dispatch cards with read times and clip counts.
 
 ## Lessons learnt
 
