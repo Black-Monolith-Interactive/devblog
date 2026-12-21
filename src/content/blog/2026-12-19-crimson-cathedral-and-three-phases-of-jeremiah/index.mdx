@@ -1,0 +1,84 @@
+---
+title: 'The Crimson Cathedral, three phases of Jeremiah, and a silent Z80'
+description: 'Day five of MANDY. Stage 4 brings Sister Lucy and a three-phase final boss, Stage 3 gets lossless stalactites, the Z80 stops eating sound effects, and Mega Drive Studio splits its exporter.'
+pubDate: '2026-12-19T23:20:00Z'
+heroImage: './hero.png'
+heroAlt: 'Red Miller mid-360° Battle-Axe Cyclone outside the skull-arched cave exit in Stage 4 The Crimson Cathedral, sending a Cult Priest airborne under a Blood Moon sky with glowing amethyst crystals and wrought-iron skull fencing.'
+tags: ['mandy', 'mega drive', 'stage 4', 'bosses', 'audio', 'mega drive studio']
+---
+
+import Figure from '../../../components/Figure.astro';
+import Video from '../../../components/Video.astro';
+import sisterLucy from './sister-lucy.png';
+import jeremiahP3 from './jeremiah-phase3.png';
+import endingStarless from './ending-starless.png';
+
+Sixty commits on Saturday: 37 in the game, 23 in Mega Drive Studio. By midnight we had a complete, four-stage, 1,152 KB Mega Drive cartridge with a three-phase final boss, a two-panel ending, and a sound driver that stopped quietly swallowing footsteps halfway through Stage 3.
+
+It also took an entire evening to convince one stalactite pillar that fighters belong behind stone, not pasted on top of it.
+
+*Gameplay footage is captured from the finished four-stage build (`1,152 KB`) in [ares](https://ares-emu.net/).*
+
+## What we built
+
+### Stage 4: The Crimson Cathedral
+
+Stage 4 runs `3,072` pixels across six zones, stepping out of the crystal cave mouth beneath a native 1× Blood Moon sky, twinkling stars, and tear-free four-band parallax. We raised the Zone-Bank landmark budget to `295` tiles so the burning van, cave exit skull arch, shrine, and altar stay intact instead of dissolving into nearest-match confetti.
+
+New enemies include the **Crimson Executioner** and **Void-Touched Zealot**. Mid-stage belongs to **Sister Lucy**, who swings a flaming censer with extended reach and throws a bespoke ritual fireball (we deliberately turned off trip-screen FX on her so the fight stays readable).
+
+<Video src="media/2026-12-19/stage4-cathedral.mp4" poster="media/2026-12-19/stage4-cathedral.jpg" caption="Stage 4 opening zone: skull cave exit, 360° Battle-Axe Cyclone, flying kick, Cheddar Goblin bowl drop, Rage gauge climbing through [A+B] and [MAX], Overdrive ignition, and chainsaw shred." />
+
+<Figure src={sisterLucy} crt={false} alt="Sprite strip of Sister Lucy wearing crimson cult robes, swinging a burning brass censer and holding a ritual dagger across five poses" caption="Sister Lucy, mid-boss of The Crimson Cathedral. Extended censer reach, ritual fireball, and mercifully no hallucinogenic screen melt." />
+
+### Three phases of Jeremiah Sand and the ending
+
+The final boss fight runs in three distinct phases across an in-place arena swap. Phase 3 sheds the cathedral floor entirely and drops you into a **Cosmic Void** driven by full-screen horizontal scrolling, where Jeremiah mutates into a horned, multi-eyed nightmare. Clearing him chains straight into a two-panel ending sequence, finishing with the red sedan on an empty mountain highway beneath a ringed planet and Mandy's face in the dusk.
+
+<Figure src={jeremiahP3} crt={false} alt="Six-frame animation strip of Phase 3 Jeremiah Sand as a horned, muscular cosmic entity with a glowing eye splitting his chest" caption="Phase 3 Jeremiah Sand. Six frames of bad news once the cathedral floor gives way to the Cosmic Void." />
+
+<Figure src={endingStarless} crt={false} alt="16-bit Bayer-dithered ending illustration showing a red sedan driving down a winding mountain road under a massive ringed planet, a crimson moon, and Mandy's face in the sky" caption="Ending Panel 2 after we stripped the redundant text caption off the sky. Sometimes the pixels say enough." />
+
+### Four-stage polish and film accuracy
+
+Around Stage 4 we tightened the rest of the cart: a film-accurate four-panel intro (replacing `intro_3` with a symmetrical double-bladed battle axe for *Forging the Beast*), Stage 3's lossless `464×88` mid-ground panorama and mirrored stalactite occlusion pillars (halving tile cost by reusing flipped columns), five-frame animated flames on the Cult Brazier Urns for zero extra VRAM, UV purple/amethyst hex palette for Brother Swan, a three-frame victory fist pump for Red, sculpted bone cheekbones on the K.O. skull portrait, and a glowing purple flask across all 13 Chemist frames.
+
+## What broke
+
+### The Z80 quietly dropping sound effects
+
+In single-stage tests, punch impacts and chainsaw revs sounded fine. On a full four-stage run, SFX started vanishing mid-level or after hitting `CONTINUE?`. The 68000 was poking YM2612 registers while the Z80 was actively streaming PCM samples through XGM, and the bus contention swallowed commands whole.
+
+> **Deep dive:** SGDK's XGM driver expects the Z80 to own the YM2612 bus during active DMA/PCM playback. We stopped overwriting the Overdrive chainsaw slot (`sfx_7.wav`) with the generic punch whoosh on channel 3, gated risky FM pokes during active PCM playback, flushed the PCM channels, and added `6` `SYS_doVBlankProcess()` wait frames before calling `XGM_startPlay()` and re-registering `XGM_setPCM` on `CONTINUE?` resume.
+
+### Phase 3 `CONTINUE?` and the wandering HScroll table
+
+Die during Phase 3 Jeremiah and hit `CONTINUE?`, and the game reloaded the cathedral background under a Cosmic Void boss with half the scanlines offset left. We now explicitly restore the Phase 3 arena tileset on `CONTINUE?`, force a full map redraw with reset raster cache, zero all `224` HScroll lines, and pin HScroll to `0` during the arena swap.
+
+### Greedy tiles, indexed PNGs, and vanishing boats
+
+Three separate asset bugs waited until Saturday to show themselves:
+
+- **Stage 1's fishing boat** kept getting mangled whenever the landmark tile cap kicked in. Replacing our greedy per-tile cap with a global perceptual RGB tile merger kept the boathouse boat intact inside the same budget.
+- **Outro cutscene crashes** happened when unpacking full-screen ending images while the stage map and sprite heap were still sitting in RAM. Calling `SPR_end()` and `MEM_pack()` before unpacking the outro cleared the floor.
+- **Blank intro and outro images** turned out to be indexed `PLTE` PNGs (`intro_0`, `intro_2`, and `outro_stage_4`) that our custom decoder in `tools/lib/png.mjs` had never learned to read. Adding palette-indexed PNG decoding brought all three panels straight back.
+
+### Stalactite occlusion versus sprite priority
+
+Setting Stage 3's stalactite pillars to high priority made fighters properly walk behind them, and briefly shoved background sprites into the wrong layer elsewhere. Adding a generic `fgOccludeCols` map kept fighters high-priority everywhere except over actual occluder columns, and added a defrag-and-retry path when sprite spawning ran tight.
+
+## Elsewhere in the studio
+
+Outside the cartridge, we finished the 20-second low-poly PS1 cabin render through a Sony Trinitron mask (`mandy_ps1_red_cabin_trinitron_20s.mp4`) and moved the 3D files out of the Mega Drive repo so `mandy` stays strictly 16-bit.
+
+Over in **Mega Drive Studio** (23 commits), Saturday was a proper refactoring day: we split the monolithic `sgdk-exporter.js` into modular UMD files, added `assetsHash` invalidation so stale `localStorage` stops serving yesterday's art, added `extraStages` switching for four-plus-stage campaigns, modularised `build-sprites`, and wired up a quiet single-command `npm run verify` gate that builds the ROM, validates hardware budgets, and runs the milestone audit in one go.
+
+## Lessons learnt
+
+- **Respect the 68000 and Z80 bus truce.** Wait a handful of VBlanks on `CONTINUE?` resume and re-register every PCM bank after `XGM_startPlay()`, or multi-stage runs will quietly go deaf.
+- **Test `CONTINUE?` inside every boss phase.** Arena swaps that look spotless on a clean run will betray you the moment a player loses a credit in Phase 3.
+- **Call `SPR_end()` and `MEM_pack()` before full-screen outros.** The 68000 has 64 KB of RAM and holds a grudge when you forget to sweep the room.
+- **Never trust a PNG decoder that only handles RGBA.** Image editors love saving indexed `PLTE` files without mentioning it.
+- **Mirror tall props before buying VRAM.** Reusing flipped stalactite columns in Stage 3 bought half the pillar budget for free.
+
+That wraps the first five days of Black Monolith Interactive: one finished four-stage Mega Drive cart, one modularised engine, and 380-odd commits' worth of reasons to keep a cold towel near the 68000. Next week we test it on real silicon and see what survives.

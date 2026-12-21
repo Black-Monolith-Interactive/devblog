@@ -1,14 +1,19 @@
 ---
+import SocialLinks from './SocialLinks.astro';
 const year = new Date().getFullYear();
 ---
 
 <footer>
+	<div class="footer-socials">
+		<SocialLinks showLabels={true} includeRss={true} size={15} />
+	</div>
 	<p>© {year} Black Monolith Interactive. Made in the dark, one tile at a time.</p>
 	<p class="dim">Games built with SGDK 2.11 and Mega Drive Studio. Words written by humans, with agents in the room.</p>
 </footer>
 
 <style>
 	footer { border-top: 1px solid var(--rule); padding: 2rem 1rem 3rem; text-align: center; font-size: 0.8rem; color: var(--ink-dim); font-family: var(--mono); }
+	.footer-socials { margin-bottom: 1.2rem; }
 	footer p { margin: 0.3rem 0; }
 	.dim { opacity: 0.6; }
 </style>

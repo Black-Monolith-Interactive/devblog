@@ -3,7 +3,7 @@ title: '112 commits and a chainsaw'
 description: 'Day one of MANDY: 1983 Shadow Mountains. A playable Stage 1, a blood-dripping SEGA logo, and a long conversation with the scanline limit.'
 pubDate: '2026-12-15T23:45:00Z'
 heroImage: './hero.png'
-heroAlt: 'Red Miller fighting a Black Skull biker and cultists in front of a burning cabin, Stage 1 of MANDY on the Mega Drive.'
+heroAlt: 'Red Miller in blood-crimson Overdrive holding a revving chainsaw beside a wooden crate, pine trees, and repeated cabin silhouette on Day 1 of MANDY (commit 0aa7aa0).'
 tags: ['mandy', 'mega drive', 'sgdk', 'vertical slice', 'sprites', 'audio']
 ---
 
@@ -17,7 +17,7 @@ At 23:14 last night we pushed two first commits. One was a Mega Drive game. The 
 
 That's a lot of commits for one Tuesday. Most of them start with the word "Fix". This is the story of those.
 
-*All footage here is captured from the current build in the [ares](https://ares-emu.net/) emulator. On the day itself it looked worse. Trust us.*
+*All footage here is captured from our end-of-day build (commit `0aa7aa0`, 640 KB) in [ares](https://ares-emu.net/).*
 
 ## What we built
 
@@ -36,7 +36,7 @@ And the important bit, a boot sequence. The SEGA logo — which we warp and drip
 
 <Video src="media/2026-12-15/boot.mp4" poster="media/2026-12-15/boot.jpg" caption="A SEGA logo that's had a bad night, followed by ours." />
 
-<Figure src={title} alt="MANDY title screen: chrome logo, Mandy's face over a burning cabin and two bikers" caption="Title screen. Two planes of art stitched so the seam is exactly where you're not looking." />
+<Figure src={title} alt="MANDY Day 1 title screen: chrome logo, Mandy's face over a burning cabin and two bikers, with START GAME and SOUND TEST only" caption="Day 1 title screen. Just START GAME and SOUND TEST — Stage Select did not exist until Wednesday." />
 
 ### The editor, briefly
 
@@ -52,7 +52,7 @@ It is a strange way to make a game. It is also why Stage 1 exists after one day 
 
 The Mega Drive can draw 20 sprites on a single horizontal line. Not 21. Put a motorbike, two cultists, Red and a hit spark on the same row and something simply stops existing for a frame. We learnt this the way everyone learns it: by watching a biker blink in and out of reality like a bad VHS rental.
 
-<Video src="media/2026-12-15/stage1.mp4" poster="media/2026-12-15/stage1.jpg" caption="Stage 1 outside the burning cabin. Red, a Black Skull chopper, two cultists and roughly 300 pixels of sprite fighting over the same scanline." />
+<Video src="media/2026-12-15/stage1.mp4" poster="media/2026-12-15/stage1.jpg" caption="Day 1 Stage 1 (0aa7aa0): flying jump kick, Overdrive palette shift, and chainsaw shred across the old straight dirt road, repeated cabin, and moon brushing the top HUD." />
 
 The fix was budgeting, not cleverness. A mounted chopper is 80 pixels wide, so it now counts as two enemy "slots". We cap the visible enemy count at four, hold the busiest line under 272 pixels, give hit sparks their own small budget, and stagger enemy animation uploads so they don't all hit video memory on the same frame.
 
@@ -64,7 +64,7 @@ Each sprite on the Mega Drive gets one palette: 15 colours plus transparent. Red
 
 So we built composite sprites: two overlapping hardware sprites, each pulling from a different palette, for up to 30 colours on one character.
 
-<Figure src={composite} format="png" alt="Two rows of Red Miller and The Chemist sprites; the bottom row has richer colour and purple vials" caption="Top: one palette. Bottom: two palettes, layered. Note the vials have finally remembered they're meant to be purple." />
+<Figure src={composite} format="png" crt={false} alt="Two rows of Red Miller and The Chemist sprites; the bottom row has richer colour and purple vials" caption="Top: one palette. Bottom: two palettes, layered. Note the vials have finally remembered they're meant to be purple." />
 
 It worked beautifully, and immediately doubled the sprite count on the busiest line, which brought us straight back to the previous section. We now only use the second layer on Rage frames and The Chemist's vials. Everything else lives in 15 colours and likes it.
 
@@ -72,7 +72,7 @@ It worked beautifully, and immediately doubled the sprite count on the busiest l
 
 Stage 1's sky had a hard vertical line running through it, top to bottom, every so often. The art was fine. The maths was fine. The hardware disagreed.
 
-<Figure src={sky} format="png" alt="Stage 1 parallax sky: crescent moon, purple-to-red gradient, mountains, pine treeline" caption="The fixed sky, one 512-pixel loop. The mountains and trees now scroll as one band, as mountains generally do." />
+<Figure src={sky} format="png" crt={false} alt="Stage 1 parallax sky: crescent moon, purple-to-red gradient, mountains, pine treeline" caption="The fixed sky, one 512-pixel loop. The mountains and trees now scroll as one band, as mountains generally do." />
 
 The background plane on the Mega Drive is a ring of 64 tiles: 512 pixels, then it wraps. Our sky image wasn't 512 pixels wide, so where it wrapped, it didn't meet itself. Resizing the loop to exactly 512 made it disappear. We also stopped splitting the mountains and the treeline into separate scroll speeds, because the split line ran through the middle of a mountain and the top half kept sliding off the bottom half.
 
@@ -81,6 +81,12 @@ The background plane on the Mega Drive is a ring of 64 tiles: 512 pixels, then i
 In the evening we arranged a Sound Test's worth of music for the YM2612 — the title theme plus full-length King Crimson transcriptions, including twelve and a half minutes of *Starless*. Then we found that switching tracks sometimes produced silence, or worse, half a song played by the wrong instruments.
 
 The music driver runs on the Mega Drive's second CPU, a Z80, and stopping it isn't instant. If you start a new track before the Z80 has finished stopping the old one, they fight. Waiting four frames between stop and start fixed it. Four frames. That's the whole fix. It took longer to find than the King Crimson took to arrange.
+
+## Elsewhere in the studio
+
+MANDY was not the only thing moving on Tuesday. **Mega Drive Studio** grew from a sidecar script into a standalone multi-genre tool: four playable example games (brawler, platformer, shmup, and top-down), 36 MCP tools, a multi-window WebSocket hub so several agent sessions share one live browser tab, and a fresh Mega Drive Model 1 cobalt-ring favicon.
+
+On the audio side, we transcribed a full 5:23 YM2612 + PSG + DAC cover of Aphex Twin's *Ageispolis* for the VGM X-Ray Deck, then spun the whole conversion workflow into a reusable `audio-to-megadrive-vgm` CLI toolkit and skill (with `yt-dlp` support). All of it grew straight out of Sunday's warm-up experiment, `sega-sound-toy`.
 
 ## Lessons learnt
 

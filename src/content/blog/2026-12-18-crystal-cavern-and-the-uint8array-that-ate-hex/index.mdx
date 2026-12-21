@@ -1,0 +1,95 @@
+---
+title: 'Crystal Cavern, a 68000 crash, and the typed array that ate hex'
+description: 'Day four of MANDY. Stage 3 goes underground, Red gets an angry HUD portrait, a Chainsaw Champion enters Stage 2, and Uint8Array.map() silently deletes six colours.'
+pubDate: '2026-12-18T19:00:00Z'
+heroImage: './hero.png'
+heroAlt: 'Red Miller mid-360° Battle-Axe Cyclone inside Stage 3 Crystal Cavern — Sanctuary of the Skulls (commit 2ed8edb), sending a Zealot flying beside amethyst crystals, basalt stalactites, and wrought-iron skull fencing.'
+tags: ['mandy', 'mega drive', 'stage 3', '68000', 'hud', 'bosses']
+---
+
+import Figure from '../../../components/Figure.astro';
+import Video from '../../../components/Video.astro';
+import berserker from './acid-berserker.png';
+import chainsawChamp from './chainsaw-champion.png';
+import portraits from './hud-portraits.png';
+import ps1Preview from './ps1-cabin-preview.png';
+
+Twenty-nine commits on Friday: 19 in the game, 10 in Mega Drive Studio. Positively leisurely compared to Tuesday's 208. Still enough time to dig Stage 3 underground, trigger a genuine Motorola 68000 Address Error, swap the bosses of two stages, and discover that JavaScript's `Uint8Array.map()` has strong opinions about the letters `a` through `f`.
+
+*Gameplay footage is captured from our end-of-day build (commit `2ed8edb`, 896 KB) in [ares](https://ares-emu.net/).*
+
+## What we built
+
+### Stage 3: Crystal Cavern Sanctuary
+
+Stage 3 took the fight indoors: a 2,560-pixel, five-zone cavern with a reflective stone floor, twinkling amethyst parallax, a hand-drawn 16-bit basalt-and-amethyst ceiling strip scrolling at `1.5×` with a 14-pixel Bayer fade into Plane B, and King Crimson's *Larks' Tongues in Aspic Pt. 1* running on the YM2612.
+
+<Video src="media/2026-12-18/stage3-cavern.mp4" poster="media/2026-12-18/stage3-cavern.jpg" caption="Day 4 Stage 3 (2ed8edb): Sanctuary of the Skulls, skull foreground fence, high kick, 360° Battle-Axe Cyclone, flying Pyro Cult over Cheddar Goblin, live Rage portrait swap, Overdrive roar, and chainsaw shred." />
+
+### New enemies and the great boss swap
+
+We populated the cavern with an `80×80` whip-wielding **Cult Priest**, breakable `32×32` **Cult Brazier Urns**, and the 14-frame **Acid-Mutated Berserker** mid-boss (`80×88`, `PAL1`).
+
+Then we reshuffled the campaign hierarchy. A new 14-frame **Chainsaw Champion** (`80×88`, `PAL1`) stepped in as Stage 2's Final Boss so **Brother Swan** could claim Stage 3's end room, where his psychic crystal vibe actually makes sense. We also wired up Interludes `1→2`, `2→3`, and `3→4`, and replaced the wooden crate, oil drum, and Cheddar Goblin pickup with grittier 1992-style sprites (a `32×32` bowl and carton).
+
+<Figure src={berserker} crt={false} alt="Seven animation frames of the Acid-Mutated Berserker showing chained fists, purple acid veins, walk cycle, and ground slam" caption="The Acid-Mutated Berserker. Fourteen frames total, chained fists, and a very persuasive reason to find 230 extra VRAM tiles." />
+
+<Figure src={chainsawChamp} crt={false} alt="Seven animation frames of the Chainsaw Champion swinging a purple-housed chainsaw with sparks" caption="The Chainsaw Champion, promoted to Stage 2 Final Boss. Because the highway needed someone louder." />
+
+### A HUD that loses its temper
+
+Static portraits belong on spreadsheets. We added an animated Row-2 `RAGE` gauge with pixel-art `[MAX]`, `[A+B]`, and blazing `[RAGE]` arcade pills, dynamic `24×24` DMA-swapped Red portraits (Normal, Ready, and Overdrive Roar), and a blood-explosion skull K.O. portrait when HP hits zero.
+
+<Figure src={portraits} crt={false} alt="Four HUD portraits of Red Miller: calm normal face, gritting teeth ready, bloodied Overdrive roar, and cracked bleeding K.O. skull" caption="The four emotional stages of a Mega Drive playthrough. Normal, Ready, Overdrive, and Bad News." />
+
+## What broke
+
+### `Uint8Array.map()` ate palette indices 10 to 15
+
+When the Berserker, Cult Priest, Brazier Urn, and new HUD portraits first hit the ROM, every bright highlight and outline looked like someone had gone at them with a hole punch. Colours `0..9` survived. Colours `10..15` vanished straight to transparent.
+
+It was a one-line bug in `tools/build-sprites.mjs` (`ba30dca`):
+
+```js
+// Before: Uint8Array.map() returns another Uint8Array, turning 'a'..'f' into NaN -> 0
+const encHex = (arr) => arr.map((v) => (v & 15).toString(16)).join('');
+
+// After: Array.from() returns a plain Array of strings
+const encHex = (arr) => Array.from(arr, (v) => (v & 15).toString(16)).join('');
+```
+
+In JavaScript, calling `.map()` on a `Uint8Array` does not return a normal array. It coerces every return value back into a byte. Strings `"0"` through `"9"` convert cleanly to numbers `0` through `9`. Strings `"a"` through `"f"` fail conversion, become `NaN`, and silently truncate to `0`. Six colours of every new sprite disappeared without a single warning or error.
+
+### The 68000 `SPR_update` Address Error
+
+Early in the morning, Stage 3 didn't just misdraw sprites. It crashed the emulator with a real Motorola 68000 Address Error inside `SPR_update` (`0faebb0`). An animation switch called `SPR_setFrame` with an index past the active sprite definition's frame count, walking SGDK off the end of a pointer table and straight into unaligned memory.
+
+We wrapped every hot-loop `SPR_setFrame` in a bounds-checked `safe_spr_set_frame` helper and started checking the return value of `SPR_setDefinition`. The 68000 has been much quieter since.
+
+### Shearing arches, blocky stalactites, and 230 missing tiles
+
+Stage 3's first pass had two background headaches: Plane B parallax bands sheared straight across cavern arches and crystal spires, and hitting our background tile cap turned the ceiling stalactites into chunky purple blocks. We locked the arches into a single clean band and replaced the ceiling strip with hand-drawn basalt and amethyst rock fading smoothly into Plane B.
+
+Then the `80×88` Berserker refused to fit in memory.
+
+> **Deep dive:** An `80×88` boss eats `10×11 = 110` tiles per frame before trimming, so spawning him alongside Red and cavern enemies squeezed SGDK's dynamic sprite heap dry. Setting Stage 3 to its full `320`-tile (`2,560 px`) map layout and tightening static tile use freed `230+` dynamic sprite VRAM tiles for the mid-boss. Over on Stage 1, capping Zone-Bank landmarks at `195` tiles bought another `+112` tiles of breathing room.
+
+### Two small cleanups before dark
+
+Our late QA pass caught menu PCM SFX staying silent after exiting the Sound Test back to the Title Screen (`17:23`), fixed by re-registering the PCM bank on exit. And at `18:24` we finally fixed the SEGA boot logo's top-right `TM` mask notch, which had quietly been taking a tiny bite out of the letter `A` since Tuesday.
+
+## Elsewhere in the studio
+
+In the evening our 32-bit side experiment turned into a full PS1 diorama sprint: `biker_chopper_ps1.blend`, `red_burning_cabin_ps1.blend`, painted atlases, and 600 rendered frames queued for a `1280×960` Sony Trinitron mask pass. Over in Mega Drive Studio, the generic engine picked up `1.5×` low-priority ceiling parallax strips, dynamic `24×24` portrait DMA swapping, and bounds-checked `safe_spr_set_frame` exports.
+
+<Figure src={ps1Preview} format="webp" crt={false} alt="Low-poly PS1-style 3D render of Red Miller holding a double-bladed battle axe in front of a burning log cabin through a Trinitron CRT scanline mask" caption="Our 32-bit detour: Red and the burning cabin rebuilt in Blender with affine low-poly charm and a baked Trinitron mask." />
+
+## Lessons learnt
+
+- **Never call `.map()` on a `Uint8Array` to produce strings.** Use `Array.from(arr, fn)`. The language will not warn you while it turns `'a'..'f'` into zero.
+- **Bounds-check every `SPR_setFrame`.** A 68000 Address Error does not give you a friendly stack trace; it just stops the console dead.
+- **Measure boss VRAM before drawing the boss.** An `80×88` 14-frame mid-boss demands `230+` dynamic tiles of headroom even with dynamic streaming.
+- **Re-register PCM SFX on every mode exit.** Sound Test, Continue, and stage transitions all leave the Z80 in a different state than they found it.
+- **Zoom in on your boot logo.** Nobody spots a two-pixel notch in the letter `A` at 60 FPS until the day before launch, and then you cannot stop staring at it.
+
+Tomorrow: Stage 4, a crimson cathedral, a three-phase final boss, and the last push to a finished four-stage Mega Drive cart.

@@ -3,7 +3,7 @@ title: 'A crossbow, four landmarks, and the bike that ate Red'
 description: 'Day three of MANDY. Zone-Bank landmarks, a piercing crossbow, a 7-pillar QA skill, and eight commits spent teaching one empty motorcycle how to crash.'
 pubDate: '2026-12-17T22:30:00Z'
 heroImage: './hero.png'
-heroAlt: 'Red Miller fighting cultists on Stage 1 beside a broken crate, a Cheddar Goblin bowl and carton, flickering dirt-road puddles, Shadow Lake reflections, and the lowered crescent moon.'
+heroAlt: 'Red Miller slamming a double-bladed battle axe into a kneeling Zealot beside the green Cheddar Goblin box on Day 3 Stage 1 (commit eccd5aa), showing the lowered crescent moon, lake reflections, puddles, and split-rail fence.'
 tags: ['mandy', 'mega drive', 'vram', 'landmarks', 'weapons', 'qa']
 ---
 
@@ -13,12 +13,13 @@ import crossbow from './crossbow-sheet.png';
 import landmarks from './stage1-landmarks.png';
 import puddles from './road-puddles.png';
 import wreck from './bike-wreck-sheet.png';
+import chemistPs1 from './chemist-2d-vs-ps1.png';
 
 Seventy commits on Thursday: 42 in the game, 28 in Mega Drive Studio. Half the day went into things a player might actually enjoy. A piercing crossbow, non-repeating roadside landmarks, flickering puddles, 22 new animation frames. The other half went into negotiating with one empty motorcycle that kept either vanishing or eating Red Miller's face.
 
 We also stole one colour slot for Cheddar Goblin, which briefly turned the entire HUD bright green.
 
-*Gameplay footage is captured from the current build in [ares](https://ares-emu.net/). Stage 1 kept most of Thursday's changes intact.*
+*Gameplay footage is captured from our end-of-day build (commit `eccd5aa`, 768 KB) in [ares](https://ares-emu.net/).*
 
 ## What we built
 
@@ -64,7 +65,7 @@ At 20:56, locking that block stopped the bike disappearing and immediately start
 
 By 21:47 we had enough headroom to replace the shrunk stand-in with a full-scale `80×64`, three-frame crashing chopper that skids, sparks, and detonates without touching a single pixel of Red.
 
-<Video src="media/2026-12-17/stage1-wreck.mp4" poster="media/2026-12-17/stage1-wreck.jpg" caption="Stage 1 lakeside scroll: lowered moon, twinkling stars, lake reflections, flickering puddles, and a biker very keen to make this our VRAM problem again." />
+<Video src="media/2026-12-17/stage1-wreck.mp4" poster="media/2026-12-17/stage1-wreck.jpg" caption="Day 3 Stage 1 (eccd5aa): 360° cyclone, airborne battle-axe slash over the chopper, green Cheddar Goblin box, and (mid-clip) the real sprite-tile glitch over Red right before an airborne chainsaw finish." />
 
 <Figure src={wreck} crt={false} alt="Three-frame sprite sheet of a riderless Black Skull chopper skidding on its side throwing orange sparks" caption="The three-frame crashing chopper. Eight commits of VRAM diplomacy for two seconds of sparks." />
 
@@ -81,6 +82,12 @@ At 13:48 we made Enraged Overdrive completely invulnerable to boss specials and 
 ### Stealing one palette slot for Cheddar Goblin
 
 At 21:57 we repurposed `PAL0[2]` to 9-bit goblin green so the Cheddar Goblin mac-and-cheese box could finally look right on the forest floor. At 22:27 we discovered the empty HUD health segments and brushed-metal banners were also using `PAL0[2]`. Remapping them to `PAL0[3]` dark maroon put the HUD back to normal before midnight.
+
+## Elsewhere in the studio
+
+Outside the Mega Drive cartridge, we opened a low-poly 3D detour in Blender, testing PS1-era modelling and painted texture atlases starting with The Chemist (`chemist_ps1.blend`). Meanwhile, the generic Zone-Bank landmark DMA, ranged weapon pickup hooks, and 7-pillar `megadrive-qa-pass` skill all landed cleanly in Mega Drive Studio so future games inherit them directly.
+
+<Figure src={chemistPs1} format="webp" crt={false} alt="Side-by-side comparison of The Chemist: on the left, his 16-bit Mega Drive sprite with glowing flask and syringe; on the right, the low-poly PS1-style 3D Blender model built from the same design" caption="Left: the 80×88 Mega Drive sprite. Right: the same mad bastard rebuilt in low-poly Blender with a painted texture atlas and far more cyan syringe." />
 
 ## Lessons learnt
 

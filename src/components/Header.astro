@@ -1,5 +1,6 @@
 ---
-import { GITHUB_ORG, SITE_SHORT, url } from '../consts';
+import { PLAYTEST_URL, SITE_SHORT, url } from '../consts';
+import SocialLinks from './SocialLinks.astro';
 ---
 
 <header>
@@ -10,9 +11,11 @@ import { GITHUB_ORG, SITE_SHORT, url } from '../consts';
 		</a>
 		<div class="links">
 			<a href={url('/')}>Posts</a>
+			<a href={PLAYTEST_URL} target="_blank" rel="noopener noreferrer">Play MANDY</a>
 			<a href={url('about/')}>About</a>
 			<a href={url('rss.xml')}>RSS</a>
-			<a href={GITHUB_ORG} target="_blank" rel="noopener">GitHub</a>
+			<span class="sep" aria-hidden="true"></span>
+			<SocialLinks size={16} />
 			<button id="crt-toggle" class="crt-toggle" type="button" aria-pressed="true">CRT: ON</button>
 		</div>
 	</nav>
@@ -51,7 +54,9 @@ import { GITHUB_ORG, SITE_SHORT, url } from '../consts';
 	.brand small { display: block; letter-spacing: 0.2em; font-size: 0.65rem; color: var(--crimson); }
 	.monolith { width: 14px; height: 34px; background: linear-gradient(90deg, #000 0%, #1a1a2e 45%, #000 100%); border: 1px solid #333355; box-shadow: 0 0 12px rgba(219, 36, 73, 0.45); position: relative; }
 	.monolith::after { content: ''; position: absolute; left: 4px; top: 13px; width: 4px; height: 4px; background: var(--crimson); transform: rotate(45deg); }
-	.links { display: flex; align-items: center; gap: 1.3rem; font-family: var(--mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; }
+	.links { display: flex; align-items: center; gap: 1.05rem; font-family: var(--mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; flex-wrap: wrap; }
+	.sep { width: 1px; height: 14px; background: var(--rule); }
+	@media (max-width: 720px) { .sep { display: none; } }
 	.links a { color: var(--ink-dim); text-decoration: none; }
 	.links a:hover { color: var(--amber); }
 	.crt-toggle {

@@ -14,8 +14,11 @@ Studio repos live next to this one in `../`:
 | Repo | What it is |
 | :--- | :--- |
 | `../mandy` | MANDY: 1983 Shadow Mountains (game data, sprites, PRD, generated SGDK C) |
-| `../mega_drive_studio` | Mega Drive Studio (generic editor, SGDK exporter, MCP server) |
-| `../brand-assets` | Logos, promos, stings |
+| `../mega_drive_studio` | Mega Drive Studio (generic editor, SGDK exporter, MCP server, example games, VGM tools) |
+| `../brand-assets` | Logos, promos, YouTube stings, Blender scenes, ASCII art |
+| `../mandy-ps1-ps2-3d` | PS1/PS2 low-poly 3D Blender experiments and Trinitron renders |
+
+- Every post is a **Black Monolith Interactive studio dispatch**, not just a single-game changelog. Survey ALL sibling repos/folders modified that day and include an **Elsewhere in the studio** section when non-flagship work happened (tool updates, demos, promos, 3D experiments, audio covers, skills).
 
 ```powershell
 git -C ../mandy log --since="<start>" --until="<end>" --reverse --pretty="%ad|%s" --date=format:"%Y-%m-%d %H:%M"
@@ -28,10 +31,10 @@ git -C ../mandy log --since="<start>" --pretty="%ad" --date=short | Group-Object
 
 ## 2. Media (4–8 per post)
 
-- **Live captures:** `tools/capture-ares.ps1` launches ares with the ROM, records the window with ffmpeg (`gdigrab -draw_mouse 0 hwnd`, no cursor) and can script key presses (Enter = Start; arrows = D-pad). Pass `-Ares` pointing at a dedicated capture copy of ares with raw-pixel `settings.bml` overrides: `Shader: None`, `Output: Center`, `FixedScale: 2`, `Overscan: false`, `InterframeBlending: false`. Crop and upscale with `-vf "crop=640:448:80:56,scale=320:224:flags=neighbor,scale=1280:896:flags=neighbor"` so every screenshot and video is a razor-sharp 4× nearest-neighbour `1280×896` frame (verify with `ffmpeg -vf cropdetect` if window dimensions change). Encode web clips as H.264 `yuv420p`, `-crf 22`, `-preset slow`, `-movflags +faststart`, ≤ 15 s, ≤ 3 MB, `-an` (no audio unless the post is about audio).
+- **Live captures:** `tools/capture-ares.ps1` launches ares with the ROM, records the window with ffmpeg (`gdigrab -draw_mouse 0 hwnd`, no cursor), and supports non-blocking overlapping keys and button chords via `+` (e.g. `Z+X` for Overdrive, `X+C` for back-attack, overlapping `D` + `C` + `X` for flying jump-kicks, double-tap `D` + `Z` for sprint into lunge). Showcase the full combat moveset instead of just basic punches. Pass `-Ares` pointing at a dedicated capture copy of ares with raw-pixel `settings.bml` overrides: `Shader: None`, `Output: Center`, `FixedScale: 2`, `Overscan: false`, `InterframeBlending: false`. Crop and upscale with `-vf "crop=640:448:80:56,scale=320:224:flags=neighbor,scale=1280:896:flags=neighbor"` so every screenshot and video is a razor-sharp 4× nearest-neighbour `1280×896` frame (verify with `ffmpeg -vf cropdetect` if window dimensions change). Encode web clips as H.264 `yuv420p`, `-crf 22`, `-preset slow`, `-movflags +faststart`, ≤ 15 s, ≤ 3 MB, `-an` (no audio unless the post is about audio).
 - **Existing art:** `../mandy/assets/qa/*.png` (QA previews), `../mandy/concept/*.png`, `../mandy/assets/raw/*.png` (sprite strips). Upscale pixel art with `scale=iw*2:ih*2:flags=neighbor`.
 - **Captions** on everything, one dry line each.
-- Note in the post if footage is from a later build than the post date.
+- Note the exact end-of-day commit SHA in the post. For backdated posts, compile that day's ROM from `git archive <sha> sgdk-build` into a scratch folder and pass `-Rom <path>\out\rom.bin` to `tools/capture-ares.ps1` so every screenshot and video shows the authentic build from that day.
 
 ## 3. Write the post
 
