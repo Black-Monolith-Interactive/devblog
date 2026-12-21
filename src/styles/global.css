@@ -1,0 +1,171 @@
+/* Black Monolith dev log — Mega Drive backdrop blue-black, blood crimson, CRT amber. */
+:root {
+	--bg: #000014;
+	--bg-raised: #0b0b24;
+	--ink: #e6e1d6;
+	--ink-dim: #9a93a8;
+	--crimson: #db2449;
+	--crimson-dim: #6d1224;
+	--amber: #ffb624;
+	--rule: #24243d;
+	--mono: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+	margin: 0;
+	font-family: var(--font-atkinson), sans-serif;
+	font-size: 19px;
+	line-height: 1.7;
+	color: var(--ink);
+	background:
+		repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 3px),
+		radial-gradient(ellipse at top, #12082a 0%, var(--bg) 60%);
+	min-height: 100vh;
+	overflow-x: hidden;
+}
+main { width: 760px; max-width: calc(100% - 2rem); margin: 0 auto; padding: 2.5rem 0 4rem; }
+h1, h2, h3, h4 {
+	font-family: var(--mono);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	line-height: 1.2;
+	color: #fff;
+	margin: 2.2rem 0 0.8rem;
+}
+h1 { font-size: 2.1rem; }
+h2 { font-size: 1.35rem; border-left: 4px solid var(--crimson); padding-left: 0.6rem; }
+h3 { font-size: 1.1rem; color: var(--amber); }
+a { color: var(--amber); text-underline-offset: 3px; }
+a:hover { color: var(--crimson); }
+p { margin: 0 0 1.1rem; }
+strong { color: #fff; }
+hr { border: 0; border-top: 1px dashed var(--rule); margin: 2.5rem 0; }
+code {
+	font-family: var(--mono);
+	font-size: 0.85em;
+	background: var(--bg-raised);
+	border: 1px solid var(--rule);
+	padding: 0.1em 0.35em;
+	border-radius: 3px;
+}
+pre { background: #05050f !important; border: 1px solid var(--rule); padding: 1rem; border-radius: 4px; overflow-x: auto; font-size: 0.8em; line-height: 1.5; }
+pre code { background: none; border: 0; padding: 0; }
+blockquote {
+	margin: 1.5rem 0;
+	padding: 0.9rem 1.1rem;
+	background: var(--bg-raised);
+	border: 1px solid var(--rule);
+	border-left: 4px solid var(--amber);
+	font-size: 0.9em;
+	color: var(--ink);
+}
+blockquote p:last-child { margin-bottom: 0; }
+img, video { max-width: 100%; height: auto; display: block; }
+.prose img, .prose video { image-rendering: pixelated; border: 1px solid var(--rule); border-radius: 3px; margin: 1.5rem auto 0.4rem; }
+figure { margin: 1.8rem 0; }
+/* Media sits cleanly inside the 760px column; CRT screens cap at 640px (exact 2× Mega Drive integer scale). */
+.hero, .prose figure {
+	margin: 2rem auto;
+}
+.hero .crt-screen, .prose figure .crt-screen {
+	max-width: 640px;
+	margin: 0 auto;
+}
+.prose figure img, .prose figure video, .hero img { width: 100%; image-rendering: pixelated; }
+.prose figure.small { width: auto; }
+/* Trinitron CRT overlay — applied only to game screenshots and videos (.crt-screen). */
+.crt-screen {
+	position: relative;
+	overflow: hidden;
+	border: 1px solid #2c2c4a;
+	border-radius: 10px;
+	background: #000;
+	box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04) inset, 0 14px 36px rgba(0, 0, 0, 0.65);
+}
+.crt-screen.crt-thumb {
+	border-radius: 6px;
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+	transition: border-color 0.2s;
+}
+.crt-screen img,
+.crt-screen video {
+	display: block;
+	width: 100%;
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	image-rendering: pixelated;
+	filter: contrast(1.06) saturate(1.12) brightness(1.04);
+}
+.crt-screen::before,
+.crt-screen::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	border-radius: inherit;
+}
+.crt-screen::before {
+	z-index: 2;
+	background:
+		repeating-linear-gradient(
+			to bottom,
+			transparent 0 1px,
+			rgba(0, 0, 0, 0.25) 1px 2px
+		),
+		repeating-linear-gradient(
+			to right,
+			rgba(255, 0, 0, 0.045) 0 1px,
+			rgba(0, 255, 0, 0.035) 1px 2px,
+			rgba(0, 120, 255, 0.045) 2px 3px
+		);
+}
+.crt-screen.crt-thumb::before {
+	background:
+		repeating-linear-gradient(
+			to bottom,
+			transparent 0 1.5px,
+			rgba(0, 0, 0, 0.22) 1.5px 3px
+		),
+		repeating-linear-gradient(
+			to right,
+			rgba(255, 0, 0, 0.045) 0 1px,
+			rgba(0, 255, 0, 0.035) 1px 2px,
+			rgba(0, 120, 255, 0.045) 2px 3px
+		);
+}
+.crt-screen::after {
+	z-index: 3;
+	background:
+		radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.42) 100%),
+		linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 35%);
+	box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55);
+}
+html[data-crt='off'] .crt-screen {
+	border-radius: 3px;
+	box-shadow: none;
+}
+html[data-crt='off'] .crt-screen::before,
+html[data-crt='off'] .crt-screen::after {
+	display: none;
+}
+html[data-crt='off'] .crt-screen img,
+html[data-crt='off'] .crt-screen video {
+	filter: none;
+}
+figcaption, .prose img + em, .prose p > img + em {
+	display: block;
+	font-size: 0.8em;
+	color: var(--ink-dim);
+	text-align: center;
+	font-style: italic;
+	margin-top: 0.55rem;
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.85em; margin: 1.5rem 0; }
+th, td { border-bottom: 1px solid var(--rule); padding: 0.45rem 0.6rem; text-align: left; }
+th { font-family: var(--mono); text-transform: uppercase; font-size: 0.85em; color: var(--amber); }
+ul, ol { padding-left: 1.3rem; }
+li { margin-bottom: 0.4rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 720px) { body { font-size: 17px; } h1 { font-size: 1.6rem; } }

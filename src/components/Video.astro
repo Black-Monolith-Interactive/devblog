@@ -1,0 +1,24 @@
+---
+// Usage in MDX: <Video src="media/2026-12-15/boot.mp4" poster="media/2026-12-15/boot.jpg" caption="..." />
+// Files live in /public; paths are relative to the site base.
+import { url } from '../consts';
+interface Props {
+	src: string;
+	poster?: string;
+	caption?: string;
+	loop?: boolean;
+	crt?: boolean;
+}
+const { src, poster, caption, loop = true, crt = true } = Astro.props;
+---
+
+<figure>
+	{crt ? (
+		<div class="crt-screen">
+			<video src={url(src)} poster={poster ? url(poster) : undefined} controls muted={loop} autoplay={loop} loop={loop} playsinline preload="metadata"></video>
+		</div>
+	) : (
+		<video src={url(src)} poster={poster ? url(poster) : undefined} controls muted={loop} autoplay={loop} loop={loop} playsinline preload="metadata"></video>
+	)}
+	{caption && <figcaption>{caption}</figcaption>}
+</figure>

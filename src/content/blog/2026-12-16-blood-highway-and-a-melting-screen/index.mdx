@@ -1,0 +1,82 @@
+---
+title: 'Blood Highway, three metal covers, and a melting screen'
+description: 'Day two of MANDY. One shared stage runner, enemies that finally block, four songs in four hours, and a boss who forgot who he was after a knockdown.'
+pubDate: '2026-12-16T22:00:00Z'
+heroImage: './hero.png'
+heroAlt: 'Red Miller swinging a double-bladed battle axe against cultists on Stage 2 Blood Highway in front of a glowing neon sign, wet asphalt, and a foreground guardrail.'
+tags: ['mandy', 'mega drive', 'stage 2', 'vdp', 'ai', 'audio']
+---
+
+import Figure from '../../../components/Figure.astro';
+import Video from '../../../components/Video.astro';
+import editions from './physical-editions.jpg';
+import guards from './enemies-guard.png';
+import sky from './stage2-sky.png';
+
+One hundred commits across both repositories on Wednesday: 61 in the game, 39 in Mega Drive Studio. We started the morning by tearing out our single-stage loop before Stage 2 could copy-paste it into a maintenance problem. We ended the night watching a cult leader melt the Mega Drive's vertical scroll columns like a cassette left on a radiator.
+
+In between, we taught enemies to block, replaced the Stage 2 soundtrack four times in four hours, and mocked up a cardboard box for a game that still did not have a Stage 3.
+
+*All gameplay footage is captured from the current build in [ares](https://ares-emu.net/). Since Wednesday, Brother Swan moved to Stage 3 and the highway picked up a few extra landmarks.*
+
+## What we built
+
+First, the boring bit that saves every project later: we refactored Stage 1 out of a standalone loop and onto a single ROM-resident `StageConfig` runner (`stage_runner_run`), complete with a Stage Select line on the title screen. Every stage from here on is data. There are no copy-pasted gameplay loops waiting to drift apart.
+
+With that in place, **Stage 2: Blood Highway** went in as a 2,560-pixel, five-zone road out past the mountains. It got a pixel-measured twilight parallax backdrop, a rusted foreground guardrail moving faster than the road, dented 40×48 oil drums you can kick open, Molotov Bombers who do not care about your personal space, and **Brother Swan** as mid-boss. His ground shockwave is a 48×48 sprite that turns on hardware column scrolling and shifts the palette to Blood-Eclipse negative while Red's controls invert.
+
+<Video src="media/2026-12-16/stage2-highway.mp4" poster="media/2026-12-16/stage2-highway.jpg" caption="Stage 2: Blood Highway. Wet asphalt, a glowing neon sign, a biker with a warm headlight cone, and a foreground guardrail that finally sits in front of your boots." />
+
+<Figure src={sky} crt={false} alt="Stage 2 twilight sky parallax strip with stars, blue mountains, treeline, and glowing streetlamps" caption="Stage 2 Plane B strip. Measured row by row so the mountains stop shearing in half." />
+
+### Enemies that actually notice you
+
+Up to Tuesday, jumping at an enemy and pressing kick solved most arguments in the Shadow Mountains. On Wednesday we added timing-based front blocking and an anti-air backstep or Z-dodge, backed by dedicated 9-bit `PAL1` Guard poses (`frame 10`) across all five enemy and boss types. The threshold for guard and attack telegraphs lives at `maxHp >= 85`, so fodder still folds while elites make you work for it.
+
+<Figure src={guards} crt={false} alt="Five enemy and boss sprites in their dedicated guard and block stances on a dark navy background" caption="Frame 10 across the cast. Cultist, Outrider, Biker, The Chemist, and Brother Swan, all finally remembering they have forearms." />
+
+### Four songs in four hours
+
+Stage 2 had an identity crisis before tea. It opened the day with King Crimson's *Red*. At 17:16 we swapped it for Black Sabbath's *Children of the Grave*. At 18:41 that became Iron Maiden's *2 Minutes to Midnight*. At 18:56 we gave up hand-tweaking one-offs and built a reusable VGM 1.60 composer library (`vgm-composer.mjs`) with an agent skill (`megadrive-vgm-composer`), moved it into Mega Drive Studio so future games get it for free, and used it at 19:08 to arrange Judas Priest's *Electric Eye* at 150 BPM. It stuck.
+
+### Side quests
+
+We also moved the repositories under the `Black-Monolith-Interactive` GitHub organisation, stood up an EmulatorJS playtest page with a CRT shader, and put together mockups for standard PAL, Japanese variant, and big-box editions complete with a Cheddar Goblin sticker. Strictly unnecessary on day two, and completely mandatory for morale.
+
+<Figure src={editions} format="webp" crt={false} alt="Mockup showcase of standard PAL, Japanese cover variant, and deluxe big box editions of MANDY with a red cartridge, manual, cassette soundtrack, and Cheddar Goblin sticker" caption="Day two priorities. No Stage 3 yet, but the imaginary collector's box is coming along nicely." />
+
+## What broke
+
+### The guardrail behind Red's boots
+
+The foreground guardrail along the bottom of Stage 2 is drawn on Plane B so it can scroll faster than the road on Plane A. For half an hour it scrolled dutifully behind the asphalt, which is less cinematic than it sounds.
+
+> **Deep dive:** On the Mega Drive, high-priority `Plane B` tiles draw in front of low-priority `Plane A` tiles and sprites. Clearing the priority bit on `Plane A` rows 22 to 27 via `MAP_setDataPatchCallback` let the `1.45×`–`1.5×` foreground guardrail and Stage 1 fence pop cleanly in front of fighters. We then matched VFX sprite priority against `VDP_setHilightShadow(TRUE)` so checkerboard ground shadows stay behind everyone's boots.
+
+### Ambidextrous chemists and bleached roads
+
+While auditing sprites, we noticed The Chemist was quietly switching which hand held his glass flask between idle and throw frames. Locking weapon handedness across all 10 frames stopped him juggling invisibly.
+
+The morning also cured our enthusiasm for hardware Highlight overlays on lit ground. Putting `PAL3[14]` Highlight ovals over already-bright `BG_A` tiles did not look like firelight; it looked like someone spilled bleach on the road. We ripped the road blobs out and replaced the Black Skull chopper's headlight with a warm halogen-yellow, Bayer-dithered `PAL0` sprite depth-sorted to `-(z + 2)`. Less clever, considerably better to look at.
+
+### Pogo-hover and buried punches
+
+The new enemy guard immediately created a comedy exploit: jump-kicking into a block gave you recoil while still airborne, letting you re-trigger jump-kicks in place and float like a furious pogo stick. Locking out air-kick re-triggers until landing ended it.
+
+Around the same time, heavier fights started swallowing hit sound effects. Everything was competing on the same XGM PCM channel, and the FM guitars were burying the samples that survived. We split SFX across dedicated channels and priorities (swings on `CH3`, player hits and K.O.s on `CH2`, enemy hits and guard clangs on `CH4`) and rebuilt the 8-bit PCM WAVs with hotter RMS and mid-range snap so a punch actually sounds like a punch over *Electric Eye*.
+
+### Brother Swan's knockdown amnesia
+
+The late-night bug was our favourite. Knock Brother Swan flat, wait for him to stand up, and he calmly forgot he was a psychic cult leader and started lobbing vials instead. We had packed persistent capability flags (`mounted`, `rangedFire`, `confuseProj`, `midBoss`) into the mutable RAM field `en->state`, which knockdown and recovery timers routinely zero out. Reading those flags from the immutable ROM table `s_initEntities[i].state` fixed the amnesia permanently.
+
+Earlier in the day, busy waves also occasionally dropped the `CONTINUE?` and `PRESS START` banners on death because enemy sprites were still hogging VRAM. Releasing all non-player sprites and calling `SPR_defragVRAM()` before allocating the Continue banners fixed it in one pass.
+
+## Lessons learnt
+
+- **Refactor to one stage runner before Stage 2.** If a second level makes you copy a `while (TRUE)` loop, stop and make it data first.
+- **Never store permanent flags in mutable RAM.** Knockdown timers will wipe `en->state`; keep capability bits in ROM.
+- **Highlight mode is not a magic bloom button.** Over bright `BG_A` tiles it washes straight to white; dithered `PAL0` tints look sharper and cost less heartache.
+- **Separate your XGM PCM channels early.** Putting swings, player hits and enemy blocks on different channels stops busy combat from sounding underwater.
+- **Check handedness on every animation strip.** Players may not consciously spot a flask switching hands, until they do, and then they cannot unsee it.
+
+Tomorrow: a crossbow, a motorbike that refuses to crash visibly, and the day our VRAM budget finally bites back.

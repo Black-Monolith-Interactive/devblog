@@ -1,0 +1,21 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { GITHUB_ORG } from '../consts';
+---
+
+<html lang="en-GB">
+	<head><BaseHead title="About — Black Monolith" description="Who we are and why we make games for a 1988 console." /></head>
+	<body>
+		<Header />
+		<main>
+			<h1>About</h1>
+			<p>Black Monolith Interactive is a small studio that makes real games for dead hardware. Right now that means the Sega Mega Drive: a 7.6 MHz 68000, 64 KB of work RAM, 64 KB of video RAM and a palette of nine bits.</p>
+			<p>Our first cartridge is <strong>MANDY: 1983 Shadow Mountains</strong>, a Streets of Rage 2-style belt-scroller soaked in the colours of Panos Cosmatos' film. We build it with SGDK 2.11 and our own editor, <strong>Mega Drive Studio</strong>, which our AI agents drive through an MCP bridge. We're candid about that here, including the bits where the agents get it spectacularly wrong.</p>
+			<p>This log is where we write down what we built, what broke and what we learnt. Mostly what broke.</p>
+			<p><a href={GITHUB_ORG}>Our code lives on GitHub.</a></p>
+		</main>
+		<Footer />
+	</body>
+</html>

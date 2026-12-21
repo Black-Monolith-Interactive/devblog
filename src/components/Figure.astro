@@ -1,0 +1,25 @@
+---
+// Usage in MDX: import shot from './shot.png'; <Figure src={shot} alt="..." caption="..." />
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+interface Props {
+	src: ImageMetadata;
+	alt: string;
+	caption?: string;
+	width?: number;
+	format?: 'webp' | 'png';
+	crt?: boolean;
+}
+const { src, alt, caption, width, format = 'png', crt = true } = Astro.props;
+---
+
+<figure>
+	{crt ? (
+		<div class="crt-screen">
+			<Image src={src} alt={alt} width={width} format={format} />
+		</div>
+	) : (
+		<Image src={src} alt={alt} width={width} format={format} />
+	)}
+	{caption && <figcaption>{caption}</figcaption>}
+</figure>
