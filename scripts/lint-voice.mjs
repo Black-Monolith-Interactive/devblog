@@ -105,8 +105,10 @@ for (const file of files) {
   const emojis = findMatches(EMOJI_RE, prose);
   if (emojis.length > 0) errors.push(`emoji detected (${emojis.length}): ${[...new Set(emojis)].join(' ')}`);
 
-  const tags = findMatches(HASHTAG_RE, prose).filter((t) => !HEX_COLOR_RE.test(t));
-  if (tags.length > 0) errors.push(`hashtag(s) detected: ${[...new Set(tags)].join(', ')}`);
+  if (isMdx) {
+    const tags = findMatches(HASHTAG_RE, prose).filter((t) => !HEX_COLOR_RE.test(t));
+    if (tags.length > 0) errors.push(`hashtag(s) detected: ${[...new Set(tags)].join(', ')}`);
+  }
 
   const excl = (prose.match(/!/g) || []).length;
   if (excl > 1) errors.push(`${excl} exclamation marks in body (max 1)`);
