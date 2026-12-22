@@ -5,7 +5,7 @@ description: Draft a new Black Monolith Interactive dev-log post from recent git
 
 # Write a Dev-Log Post
 
-Always load and follow the global `black-monolith-voice` skill (`~/.gemini/config/skills/black-monolith-voice/SKILL.md`) for tone. This skill covers the mechanics.
+Always load and follow the `black-monolith-voice` skill (bundled in the `black-monolith` plugin) for tone. This skill covers the mechanics.
 
 ## 1. Gather the work (read-only)
 
