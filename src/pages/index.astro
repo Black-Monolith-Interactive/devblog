@@ -91,9 +91,13 @@ const posts = (await getCollection('blog', ({ data }) => import.meta.env.DEV || 
 					<li>
 						<a href={url(`blog/${post.id}/`)}>
 							{post.data.heroImage ? (
-								<div class="crt-screen crt-thumb">
-									<Image src={post.data.heroImage} alt="" width={640} format="png" />
-								</div>
+								post.data.heroCrt ? (
+									<div class="crt-screen crt-thumb">
+										<Image src={post.data.heroImage} alt="" width={640} format="png" />
+									</div>
+								) : (
+									<Image class="smooth" src={post.data.heroImage} alt="" width={640} format="png" />
+								)
 							) : (
 								<div />
 							)}

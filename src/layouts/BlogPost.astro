@@ -8,7 +8,7 @@ import Header from '../components/Header.astro';
 import { url } from '../consts';
 
 type Props = CollectionEntry<'blog'>['data'];
-const { title, description, pubDate, updatedDate, heroImage, heroAlt, project, tags } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, heroAlt, heroCrt = true, project, tags } = Astro.props;
 ---
 
 <html lang="en-GB">
@@ -32,7 +32,15 @@ const { title, description, pubDate, updatedDate, heroImage, heroAlt, project, t
 				<h1>{title}</h1>
 				<p class="lede">{description}</p>
 				{updatedDate && <p class="meta">Updated <FormattedDate date={updatedDate} /></p>}
-				{heroImage && <div class="hero"><div class="crt-screen"><Image src={heroImage} alt={heroAlt ?? ''} width={1280} format="png" /></div></div>}
+				{heroImage && (
+					<div class="hero">
+						{heroCrt ? (
+							<div class="crt-screen"><Image src={heroImage} alt={heroAlt ?? ''} width={1280} format="png" /></div>
+						) : (
+							<Image class="smooth" src={heroImage} alt={heroAlt ?? ''} width={1280} format="png" />
+						)}
+					</div>
+				)}
 				<div class="prose"><slot /></div>
 				{tags.length > 0 && <div class="tags">{tags.map((t) => <span>{t}</span>)}</div>}
 				<a class="back" href={url('/')}>← All dispatches</a>

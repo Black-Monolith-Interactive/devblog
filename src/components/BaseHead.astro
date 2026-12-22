@@ -30,10 +30,3 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 {image && <meta property="og:image" content={new URL(image.src, Astro.site)} />}
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="theme-color" content="#000014" />
-<script is:inline>
-	try {
-		if (localStorage.getItem('bmi-crt') === 'off') {
-			document.documentElement.dataset.crt = 'off';
-		}
-	} catch {}
-</script>

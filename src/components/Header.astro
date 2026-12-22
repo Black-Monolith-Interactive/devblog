@@ -16,35 +16,9 @@ import SocialLinks from './SocialLinks.astro';
 			<a href={url('rss.xml')}>RSS</a>
 			<span class="sep" aria-hidden="true"></span>
 			<SocialLinks size={16} />
-			<button id="crt-toggle" class="crt-toggle" type="button" aria-pressed="true">CRT: ON</button>
 		</div>
 	</nav>
 </header>
-
-<script>
-	const btn = document.getElementById('crt-toggle');
-	const root = document.documentElement;
-	const sync = () => {
-		const isOff = root.dataset.crt === 'off';
-		if (btn) {
-			btn.textContent = isOff ? 'CRT: OFF' : 'CRT: ON';
-			btn.setAttribute('aria-pressed', String(!isOff));
-		}
-	};
-	sync();
-	btn?.addEventListener('click', () => {
-		const next = root.dataset.crt === 'off' ? 'on' : 'off';
-		if (next === 'off') {
-			root.dataset.crt = 'off';
-		} else {
-			delete root.dataset.crt;
-		}
-		try {
-			localStorage.setItem('bmi-crt', next);
-		} catch {}
-		sync();
-	});
-</script>
 
 <style>
 	header { border-bottom: 1px solid var(--rule); background: rgba(0, 0, 10, 0.7); }
@@ -59,18 +33,4 @@ import SocialLinks from './SocialLinks.astro';
 	@media (max-width: 720px) { .sep { display: none; } }
 	.links a { color: var(--ink-dim); text-decoration: none; }
 	.links a:hover { color: var(--amber); }
-	.crt-toggle {
-		font-family: var(--mono);
-		font-size: 0.7rem;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		padding: 0.25rem 0.55rem;
-		border-radius: 3px;
-		border: 1px solid var(--crimson);
-		background: var(--bg-raised);
-		color: var(--amber);
-		cursor: pointer;
-	}
-	.crt-toggle:hover { border-color: var(--amber); color: #fff; }
-	.crt-toggle[aria-pressed='false'] { border-color: var(--rule); color: var(--ink-dim); }
 </style>
