@@ -1,0 +1,90 @@
+---
+title: 'First Signal, a neon-green Trinitron, and four channels of static'
+description: 'Day seven at Black Monolith. Our first marketing teaser for MANDY goes live across Bluesky, X, Instagram, and YouTube with a cycle-exact SEGA blood boot, a fresh Blender 5.3 monolith ident, and a studio-wide tooling clean-up.'
+pubDate: '2026-12-22T14:00:00Z'
+heroImage: './hero.png'
+heroAlt: 'Key art thumbnail for MANDY: 1983 Shadow Mountains, showing Red Miller in his checked flannel shirt holding his battle-axe beside the burning lakeside cabin beneath the chrome MANDY logo.'
+tags: ['mandy', 'marketing', 'blender', 'crt', 'ym2612', 'mega drive studio', 'tooling']
+draft: false
+---
+
+import Figure from '../../../components/Figure.astro';
+import Video from '../../../components/Video.astro';
+import storyboardBoard from './storyboard-board.png';
+import crimsonSanctum from './crimson-sanctum-apex.png';
+import verticalMockup from './vertical-9x16-mockup.png';
+import comingSoonEndcard from './coming-soon-endcard.png';
+import campaignDeck from './campaign-review-deck.png';
+
+We finally let the ROM out of the basement. Today kicked off MANDY's launch marketing campaign with its first teaser (*First Signal*): sixteen-point-six seconds of a corrupted `SEGA` boot, a rising obsidian slab, and *21st Century Schizoid Man* hammered out on real YM2612 silicon, shipped live across Bluesky, X, Instagram Reels, YouTube, and YouTube Shorts.
+
+No gameplay yet, no late stages, and no playtest link. Those wait their turn later in the week. The other half of Tuesday went on bolting guardrails onto our studio tooling and keeping our AI agents from editing files they have no business touching.
+
+<Video src="media/2026-12-22/first-signal.mp4" poster="media/2026-12-22/first-signal.jpg" loop={false} crt={false} caption="Marketing Beat 1 ('First Signal'): 16.6 seconds, real ROM boot and title screen, real YM2612 audio, zero gameplay spoilers. Turn the sound up." />
+
+## What we built
+
+### Marketing Beat 1: First Signal
+
+We are rolling the launch campaign out across six short marketing beats this week, starting with this 16.6-second teaser in both `16:9` and `9:16`. It opens with the blue-to-blood `SEGA` boot (`0.0–2.8s`) backed by the ROM's own `sfx_sega.wav`, then cuts into a fresh Blender 5.3 ident called *The Crimson Sanctum* (`2.8–7.6s`). Inside the sanctum, our `1:4:9` basalt slab rises to `z = 2.92`, blots out an occult triangle behind a razor-thin horizontal flare, and holds dead still for `1.50s` over a custom `C1/C2` YM2612 sub-rumble.
+
+<Figure src={storyboardBoard} crt={false} pixelated={false} alt="Six-panel storyboard sheet for Beat 1 First Signal showing the blue SEGA logo, blood corruption, rising monolith apex hold, BLACK MONOLITH lock, burning-cabin title screen, and COMING SOON end card." caption="The locked 16.6-second beat sheet. No heavy Blender renders ran until these six panels passed review." />
+
+Frame `114` cuts hard to pitch black for the `BLACK MONOLITH` lock (`7.6–9.4s`) as the sub-rumble drains into `0.60s` of true digital silence at `-91 dB`. Then a two-frame white flash slams straight into the live animated burning-cabin title screen (`9.4–13.0s`) playing `schizoid_level4.vgm`, followed by the chrome-and-blood `COMING SOON` end card (`13.0–16.6s`).
+
+<Figure src={crimsonSanctum} crt={false} pixelated={false} alt="Static Blender 5.3 Trinitron CRT styleframe of The Crimson Sanctum showing the black 1:4:9 monolith silhouetted against a crimson-violet halo, rotating occult triangle, and crisp horizontal flare." caption="The Crimson Sanctum at apex hold. It sits completely still for 1.50 seconds before cutting to black." />
+
+### One Sony Trinitron pass and zero desktop fonts
+
+We wanted the Blender ident, the ROM footage, and the end card to look like they came off the same tired living-room television. `tools/lib/crt-trinitron.mjs` runs every shot through one pipeline: 80-colour ordered Bayer dithering, a `1 px` horizontal RGB convergence fringe, phosphor halation bloom, and a Sony Trinitron Aperture Grille mask with scanlines and dampening wires.
+
+ROM captures scale strictly by integer multiples (`4×` to `1280×896` inside `16:9`, `3×` to `960×672` inside `9:16`), and the Blender ident skips the mask on mux so nothing gets hit with double scanlines. We also banned desktop fonts and `ffmpeg drawtext` entirely. `tools/lib/pixel-font-png.mjs` draws every title card and end-card label as native pixel-art PNG overlays, gated behind an interactive HTML review deck (`campaign_deck.html`) before we burn time on multi-frame renders.
+
+<Figure src={campaignDeck} crt={false} pixelated={false} alt="Screenshot of the interactive Campaign 01 pre-render HTML review deck on Slide 2, showing the 16.6-second Beat 1 storyboard stage, audio drop selector, CRT toggle, shot notes, and seven-panel thumbnail strip." caption="Our pre-render marketing review deck: interactive timed storyboard, switchable YM2612 audio drops, and a CRT toggle so we sign off every shot before Blender renders a sequence." />
+
+<Figure src={verticalMockup} crt={false} pixelated={false} alt="Three-panel framing mockup comparing the letterboxed Blender monolith ident, the 3x scaled MANDY title screen, and the COMING SOON end card inside a 9:16 vertical frame." caption="Vertical 9:16 framing mockup. The ROM sits at an exact 3x integer scale so the scanlines stay clean." />
+
+<Figure src={comingSoonEndcard} crt={false} pixelated={false} alt="Final 16:9 end card showing the full-brightness chrome MANDY logo fading into dark obsidian above a chrome-and-blood COMING SOON banner and Sega Mega Drive spec line." caption="The end card: full-brightness logo fading into #060208 obsidian, zero desktop fonts." />
+
+### Four platforms, one afternoon
+
+For Bluesky (`@blkmonolith.bsky.social`), we wrote a zero-dependency AT Protocol uploader (`tools/post-bluesky.mjs`) that handles native MP4 video embeds, `video.bsky.app` job polling, alt text, and `--dry-run` validation. Credentials stay strictly in a gitignored `.env.social` file.
+
+For X (`@blackmonolith_`), Instagram Reels (`@blackmonolithinteractive`), and YouTube (`@BlackMonolithInteractive`, both `16:9` and `9:16` Short), we wired up a custom `chrome-devtools` MCP server running `--autoConnect` with `--workspace` scoped solely to `marketing` and `concept` so `.env.social` stays outside browser reach. The teaser is now live on [Bluesky](https://bsky.app/profile/blkmonolith.bsky.social/post/3n5b4aynex22g), [X](https://x.com/blackmonolith_/status/2135365806225813595), [Instagram](https://www.instagram.com/blackmonolithinteractive/reel/DhQKBfJOrTb/), and [YouTube](https://youtu.be/-0IY5pHYmWk).
+
+## What broke
+
+### FFmpeg turning the sanctum neon green
+
+On the first composite pass, our dark crimson basalt sanctum came back soaked in radioactive green. Blending the phosphor bloom and Aperture Grille mask onto `rgb24` frames quietly made FFmpeg fall back to YUV maths inside `blend=all_mode=screen` and `multiply`. Forcing `format=gbrp` before every blend put the reds back where they belonged. Adding explicit `-t` limits onto every `-loop 1` mask input also stopped FFmpeg hanging indefinitely once the foreground clip ended.
+
+### The boot renderer that only emitted frame 84
+
+Timing the live `SEGA` boot animation out of ares proved fiddly, so we wrote `tools/lib/render-sega-blood-boot.mjs` to decode `sgdk-build/res/sega_intro.png` directly and replay `cutscenes.c`'s palette and warp logic frame by frame. On the first run, it produced 84 identical copies of the final frame. We had mutated one shared `Buffer` while piping raw RGB into `ffmpeg` stdin, so Node queued the same memory 84 times before FFmpeg flushed it. Allocating a fresh buffer per frame brought the distortion back to life.
+
+<Video src="media/2026-12-22/sega-blood-boot.mp4" poster="media/2026-12-22/sega-blood-boot.jpg" crt={true} caption="Cycle-exact decode of sega_intro.png: 84 frames of blue gleam, violet flash, HSCROLL_LINE warp, and dripping crimson." />
+
+> **Deep dive:** `sega_intro.png` is a 4-bit indexed PNG running for 84 frames (`2.80s` at `30 fps`). Palette indices `11..14` hold the hidden blood drips, forced to `#000000` during the opening blue gleam. At frame `24`, the renderer fires the `0x0404` violet flash, swaps in the 16-entry `CORRUPT_PAL`, and steps the 32-entry `WARP_SIN` table across all 224 scanlines to match `sfx_sega.wav` before settling into a slow crimson pulse.
+
+### Clashing keys, muddy fades, and platform traps
+
+Three smaller cuts tripped us up on the way to export. Pairing `mandy_love_theme.vgm` with *21st Century Schizoid Man* clashed badly in key and mood, so we synthesised a pure `C1/C2` YM2612 room-tone rumble (`00c_monolith_sub_rumble.vgm`) that drains into silence before the riff lands. On the end card, crushing pixel art with `eq=brightness=-0.40` gave us speckled mud; keeping the logo at full brightness and alpha-fading into `#060208` obsidian cleaned it right up.
+
+Publishing had its own quirks. Google blocked sign-in inside Puppeteer's automated Chrome profile, forcing `--autoConnect` on our signed-in browser. Instagram tried to crop our `9:16` Reel into a `1:1` square until we clicked `Original` explicitly. And YouTube Studio gated custom thumbnails behind phone verification, so the `16:9` upload is wearing an auto-generated frame until we clear that hoop.
+
+## Elsewhere in the studio
+
+Over in **Mega Drive Studio**, we split the 1,688-line VDP renderer out of `md-engine.js` into `js/md-engine-render.js` and ported MANDY's zone-bank VRAM and YM2612 stereo checks into the shared `validate-md.js`, deleting over 1,000 duplicate lines from the game repo. Back inside **MANDY**, we split the 1,738-line `tools/sprites/stages.mjs` monolith into per-stage modules (`stage1.mjs`, `extra-stages.mjs`, and `helpers.mjs`).
+
+We also spent an hour boxing our AI agents in properly. A 66-line `PreToolUse` hook (`.agents/hooks/guard-tools.mjs`) now blocks direct edits to generated `sgdk-build/src/*` files, denies unbounded reads of the `30 MB` `project.json` bundle, and asks before any live Bluesky post. Alongside it sits a headless 60 Hz Node VM regression test (`scripts/test-gameplay.mjs`, 204 lines) checking Z-lane bounds (`166..218`), zero `NaN` physics, and Overdrive status-FX immunity across every stage, plus a terse `NOW.md` session handoff file.
+
+Finally, we promoted our marketing and CRT playbook into the shared `black-monolith` plugin (`black-monolith-marketing`) next to our house-voice skill, added `AGENTS.md` to `brand-assets`, and wired a zero-token voice linter (`scripts/lint-voice.mjs`) into this dev blog to catch US spellings, banned hype verbs, stray handles, and em-dash storms before anything builds.
+
+## Lessons learnt
+
+- **Force `format=gbrp` before FFmpeg `screen` or `multiply` blends.** Leave it on `rgb24` and your crimson CRT pass turns into a neon-green accident.
+- **Allocate a fresh `Buffer` per frame when piping raw video to FFmpeg stdin.** Reusing one mutated buffer encodes a slideshow of the very last frame.
+- **Match tension audio to the key of the drop.** Half a second of dead digital silence does more heavy lifting than a clashing melody.
+- **Guardrails beat reminders.** A 66-line tool hook and a headless 60 Hz test catch agent drift faster than another paragraph in `AGENTS.md`.
+
+Our opening marketing beat is live on four networks and the agents are hemmed in by hooks and linters. Next up is the second marketing beat: concept boards, hardware budgets, and the physical gatefold mockup.

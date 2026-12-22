@@ -9,17 +9,18 @@ interface Props {
 	width?: number;
 	format?: 'webp' | 'png';
 	crt?: boolean;
+	pixelated?: boolean;
 }
-const { src, alt, caption, width, format = 'png', crt = true } = Astro.props;
+const { src, alt, caption, width, format = 'png', crt = true, pixelated = format !== 'webp' } = Astro.props;
 ---
 
 <figure>
 	{crt ? (
 		<div class="crt-screen">
-			<Image src={src} alt={alt} width={width} format={format} />
+			<Image src={src} alt={alt} width={width} format={format} class={pixelated ? undefined : 'smooth'} />
 		</div>
 	) : (
-		<Image src={src} alt={alt} width={width} format={format} />
+		<Image src={src} alt={alt} width={width} format={format} class={pixelated ? undefined : 'smooth'} />
 	)}
 	{caption && <figcaption>{caption}</figcaption>}
 </figure>

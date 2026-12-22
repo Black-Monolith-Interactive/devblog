@@ -8,17 +8,18 @@ interface Props {
 	caption?: string;
 	loop?: boolean;
 	crt?: boolean;
+	pixelated?: boolean;
 }
-const { src, poster, caption, loop = true, crt = true } = Astro.props;
+const { src, poster, caption, loop = true, crt = true, pixelated = crt } = Astro.props;
 ---
 
 <figure>
 	{crt ? (
 		<div class="crt-screen">
-			<video src={url(src)} poster={poster ? url(poster) : undefined} controls muted={loop} autoplay={loop} loop={loop} playsinline preload="metadata"></video>
+			<video class={pixelated ? undefined : 'smooth'} src={url(src)} poster={poster ? url(poster) : undefined} controls muted={loop} autoplay={loop} loop={loop} playsinline preload="metadata"></video>
 		</div>
 	) : (
-		<video src={url(src)} poster={poster ? url(poster) : undefined} controls muted={loop} autoplay={loop} loop={loop} playsinline preload="metadata"></video>
+		<video class={pixelated ? undefined : 'smooth'} src={url(src)} poster={poster ? url(poster) : undefined} controls muted={loop} autoplay={loop} loop={loop} playsinline preload="metadata"></video>
 	)}
 	{caption && <figcaption>{caption}</figcaption>}
 </figure>

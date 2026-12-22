@@ -33,6 +33,7 @@ git -C ../mandy log --since="<start>" --pretty="%ad" --date=short | Group-Object
 
 - **Live captures:** `tools/capture-ares.ps1` launches ares with the ROM, records the window with ffmpeg (`gdigrab -draw_mouse 0 hwnd`, no cursor), and supports non-blocking overlapping keys and button chords via `+` (e.g. `Z+X` for Overdrive, `X+C` for back-attack, overlapping `D` + `C` + `X` for flying jump-kicks, double-tap `D` + `Z` for sprint into lunge). Showcase the full combat moveset instead of just basic punches. Pass `-Ares` pointing at a dedicated capture copy of ares with raw-pixel `settings.bml` overrides: `Shader: None`, `Output: Center`, `FixedScale: 2`, `Overscan: false`, `InterframeBlending: false`. Crop and upscale with `-vf "crop=640:448:80:56,scale=320:224:flags=neighbor,scale=1280:896:flags=neighbor"` so every screenshot and video is a razor-sharp 4× nearest-neighbour `1280×896` frame (verify with `ffmpeg -vf cropdetect` if window dimensions change). Encode web clips as H.264 `yuv420p`, `-crf 22`, `-preset slow`, `-movflags +faststart`, ≤ 15 s, ≤ 3 MB, `-an` (no audio unless the post is about audio).
 - **Existing art:** `../mandy/assets/qa/*.png` (QA previews), `../mandy/concept/*.png`, `../mandy/assets/raw/*.png` (sprite strips). Upscale pixel art with `scale=iw*2:ih*2:flags=neighbor`.
+- **CRT baking rule (going forward):** Prefer baking the studio Sony Trinitron CRT pass directly into future ares ROM videos and screenshots where appropriate instead of relying on the webpage CSS overlay. Never stack `.crt-screen` on top of pre-graded CRT media or trailers.
 - **Captions** on everything, one dry line each.
 - Note the exact end-of-day commit SHA in the post. For backdated posts, compile that day's ROM from `git archive <sha> sgdk-build` into a scratch folder and pass `-Rom <path>\out\rom.bin` to `tools/capture-ares.ps1` so every screenshot and video shows the authentic build from that day.
 
@@ -40,14 +41,15 @@ git -C ../mandy log --since="<start>" --pretty="%ad" --date=short | Group-Object
 
 - Folder: `src/content/blog/<yyyy-mm-dd>-<slug>/index.mdx`, images next to it, videos in `public/media/<yyyy-mm-dd>/`.
 - Frontmatter: `title`, `description`, `pubDate` (ISO, backdate to when the work happened), `heroImage`, `heroAlt`, `tags`, optional `project`, `draft: true` until approved.
-- Components: `<Figure src={img} alt caption />` and `<Video src="media/..." poster caption />` from `src/components/`. Both apply the Trinitron CRT overlay by default; pass `crt={false}` for sprite sheets, palette comparisons, or raw asset strips.
+- Components: `<Figure src={img} alt caption />` and `<Video src="media/..." poster caption />` from `src/components/`. Both apply the Trinitron CRT overlay by default; always pass `crt={false} pixelated={false}` on pre-graded CRT media, trailers, and high-DPI UI screenshots so `.smooth` (`image-rendering: auto`) prevents scanline moiré and font aliasing. Use `crt={false}` alone for raw pixel-art sprite sheets and palette strips.
 - 800–1,200 words. Follow the shape in the voice skill.
 
 ## 4. Verify and publish
 
 ```powershell
-npm.cmd run build          # must pass
-npm.cmd run preview        # eyeball at http://localhost:4321/devblog/
+npm.cmd run lint:voice -- --strict src/content/blog/<yyyy-mm-dd>-<slug>/index.mdx
+npm.cmd run build          # must pass (`draft: true` stays excluded from dist/)
+npm.cmd run dev            # run as a background daemon; renders drafts locally
 ```
 
-Show the user the rendered post and get explicit approval, then flip `draft: false`, commit (`post: <title>`) and `git push origin main`. GitHub Actions deploys to Pages.
+Hand the user the direct clickable preview links (`http://localhost:4321/devblog/blog/<yyyy-mm-dd>-<slug>/` and `http://localhost:4321/devblog/`) so they can review the rendered webpage in their browser (never raw `.mdx` only). Wait for explicit approval, then flip `draft: false`, rebuild, commit (`post: <title>`), `git push origin main`, and deploy Pages with `powershell -ExecutionPolicy Bypass -File tools/publish-pages.ps1`.
